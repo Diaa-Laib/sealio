@@ -1,7 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import type { SubscriptionTier } from '../types';
 
-interface SubscriptionData {
+export interface SubscriptionData {
   tier: SubscriptionTier;
   isProTier: boolean;
   campaignCount: number;
@@ -13,6 +13,11 @@ interface SubscriptionData {
   canCreateCampaign: boolean;
   canIssueCard: boolean;
   canCreateStaff: boolean;
+  status?: string;
+  createdAt?: string | null;
+  expiresAt?: string | null;
+  isExpired?: boolean;
+  loadingSubscription?: boolean;
 }
 
 const defaultData: SubscriptionData = {
@@ -27,6 +32,11 @@ const defaultData: SubscriptionData = {
   canCreateCampaign: true,
   canIssueCard: true,
   canCreateStaff: true,
+  status: 'active',
+  createdAt: null,
+  expiresAt: null,
+  isExpired: false,
+  loadingSubscription: false,
 };
 
 const SubscriptionContext = createContext<SubscriptionData>(defaultData);

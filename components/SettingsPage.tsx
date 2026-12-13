@@ -10,11 +10,34 @@ import { useNavigate } from "react-router-dom";
 import { useSubscriptionContext } from "./SubscriptionContext";
 
 const DELETE_CONFIRMATION = "DELETE";
+const ADMIN_WHATSAPP_NUMBER = "213655926829";
+
+const formatSubscriptionDate = (value?: string | null) => {
+  if (!value) return "Non définie";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "Non définie";
+  return parsed.toLocaleDateString("fr-FR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+};
 
 export const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const { staffAccounts, createStaff, updateStaffPin, setStaffAccess, deleteStaff, currentOwner, currentUser, deleteAccount, updateProfileInfo, updatePassword } = useAuth();
-  useSubscriptionContext();
+  const sub = useSubscriptionContext();
+
+  const isSubscriptionExpired = Boolean(
+    sub?.isExpired ||
+      sub?.status === "expired" ||
+      (sub?.expiresAt && new Date(sub.expiresAt).getTime() <= Date.now())
+  );
+
+  const whatsappMessage = encodeURIComponent(
+    `Bonjour, je souhaite renouveler ou vérifier mon abonnement Sealio (${currentUser?.email ?? currentOwner?.businessName ?? ""}).`
+  );
+  const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${whatsappMessage}`;
 
   const [profileForm, setProfileForm] = useState({
     businessName: currentUser?.businessName ?? "",
@@ -172,6 +195,81 @@ export const SettingsPage: React.FC = () => {
         <p className="text-sm text-muted-foreground">Manage your profile, password, team, and account.</p>
       </div>
 
+      {/* Subscription & Validity Card at Top */}
+      <section className="rounded-2xl md:rounded-3xl border bg-white p-4 md:p-6 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg md:text-xl font-semibold text-foreground">
+              Subscription & Validity
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Check your subscription start date, expiration date, and contact the admin on WhatsApp for renewal.
+            </p>
+          </div>
+          <Badge
+            variant={isSubscriptionExpired ? "destructive" : "secondary"}
+            className="uppercase tracking-wider"
+          >
+            {isSubscriptionExpired ? "expired" : sub?.status ?? "active"}
+          </Badge>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3 text-sm">
+          <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+            <div className="text-xs text-muted-foreground">Current Status</div>
+            <div
+              className={`mt-1 font-semibold ${
+                isSubscriptionExpired ? "text-rose-600" : "text-emerald-600"
+              }`}
+            >
+              {isSubscriptionExpired ? "Expired" : "Active"}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+            <div className="text-xs text-muted-foreground">Subscribed On</div>
+            <div className="mt-1 font-semibold text-foreground">
+              {formatSubscriptionDate(sub?.createdAt)}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+            <div className="text-xs text-muted-foreground">Expires On</div>
+            <div className="mt-1 font-semibold text-foreground">
+              {formatSubscriptionDate(sub?.expiresAt)}
+            </div>
+          </div>
+        </div>
+
+        {isSubscriptionExpired ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="text-sm text-amber-900">
+              Your subscription has expired. Contact the admin on WhatsApp (+213 655 92 68 29) to renew your account.
+            </div>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 transition shrink-0"
+            >
+              Contact Admin (WhatsApp)
+            </a>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>Need help or renewal? Contact the admin on WhatsApp (+213 655 92 68 29).</span>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-emerald-700 hover:underline"
+            >
+              Contact Admin on WhatsApp
+            </a>
+          </div>
+        )}
+      </section>
+
       {/* Edit Profile */}
       <section className="rounded-2xl md:rounded-3xl border bg-white p-4 md:p-6 shadow-sm space-y-5">
         <div>
@@ -203,7 +301,7 @@ export const SettingsPage: React.FC = () => {
               <div className="space-y-1.5">
                 <Label>Public URL Slug</Label>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground shrink-0">stampee.co/</span>
+                  <span className="text-sm text-muted-foreground shrink-0">Sealio.co/</span>
                   <Input
                     value={profileForm.slug}
                     readOnly

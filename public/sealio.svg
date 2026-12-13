@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 160" width="560" height="160">
+  <defs>
+    <style>
+      .wordmark {
+        font-family: 'Poppins', 'Nunito', 'Quicksand', 'Google Sans', 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 800;
+        font-size: 112px;
+        fill: #231d37;
+        letter-spacing: -2.5px;
+      }
+    </style>
+  </defs>
+
+  <!-- خلفية شفافة (أضف rect أبيض إذا أردتها غير شفافة) -->
+  
+  <!-- الكلمة بأسلوب مطابق للصورة: أحرف صغيرة هندسية سميكة مع إخفاء نقطة حرف i الأصلية -->
+  <text x="36" y="122" class="wordmark">seal&#x0131;o</text>
+
+  <!-- النقطة البرتقالية المميزة فوق حرف i -->
+  <circle cx="381" cy="36" r="12.5" fill="#d26528" />
+</svg>

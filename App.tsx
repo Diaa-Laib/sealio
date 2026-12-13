@@ -18,10 +18,11 @@ import { buildIssuedCardsKioskUrl, buildStaffPortalUrl, buildStaffScanEntryUrl }
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { useSubscription } from './lib/useSubscription';
 import { SubscriptionProvider } from './components/SubscriptionContext';
+import { SubscriptionGate } from './components/SubscriptionGate';
 import { APP_ORIGIN } from './lib/siteConfig';
 
 const SITE_ORIGIN = APP_ORIGIN;
-const DEFAULT_SOCIAL_DESCRIPTION = 'Stampee is a digital loyalty card platform for small businesses, including loyalty program for cafes, loyalty program for spa, loyalty program for laundry, loyalty program for carwash, and loyalty program for salons.';
+const DEFAULT_SOCIAL_DESCRIPTION = 'Sealio is a digital loyalty card platform for small businesses, including loyalty program for cafes, loyalty program for spa, loyalty program for laundry, loyalty program for carwash, and loyalty program for salons.';
 const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/social-preview-v2.jpg`;
 const SERVICE_UNAVAILABLE_MESSAGE = 'Service is temporarily unavailable. Please try again later.';
 
@@ -120,7 +121,7 @@ const getSeoForPathname = (pathname: string): SeoConfig => {
   const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
   const canonical = `${SITE_ORIGIN}${normalizedPath}`;
   const defaultSeo: SeoConfig = {
-    title: 'Stampee | Digital Loyalty Cards',
+    title: 'Sealio | Digital Loyalty Cards',
     description: DEFAULT_SOCIAL_DESCRIPTION,
     socialDescription: DEFAULT_SOCIAL_DESCRIPTION,
     canonical,
@@ -144,7 +145,7 @@ const SeoManager: React.FC = () => {
     setMetaTag('name', 'robots', seo.robots);
     setMetaTag('property', 'og:locale', 'en_US');
     setMetaTag('property', 'og:type', seo.type ?? 'website');
-    setMetaTag('property', 'og:site_name', 'Stampee');
+    setMetaTag('property', 'og:site_name', 'Sealio');
     setMetaTag('property', 'og:title', seo.title);
     setMetaTag('property', 'og:description', socialDescription);
     setMetaTag('property', 'og:url', seo.canonical);
@@ -154,14 +155,14 @@ const SeoManager: React.FC = () => {
     setMetaTag('property', 'og:image:type', 'image/jpeg');
     setMetaTag('property', 'og:image:width', '1536');
     setMetaTag('property', 'og:image:height', '1024');
-    setMetaTag('property', 'og:image:alt', 'Stampee digital loyalty card preview');
+    setMetaTag('property', 'og:image:alt', 'Sealio digital loyalty card preview');
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:title', seo.title);
     setMetaTag('name', 'twitter:description', socialDescription);
     setMetaTag('name', 'twitter:url', seo.canonical);
     setMetaTag('name', 'twitter:image', DEFAULT_OG_IMAGE);
     setMetaTag('name', 'twitter:image:src', DEFAULT_OG_IMAGE);
-    setMetaTag('name', 'twitter:image:alt', 'Stampee digital loyalty card preview');
+    setMetaTag('name', 'twitter:image:alt', 'Sealio digital loyalty card preview');
   }, [location.pathname]);
 
   return null;
@@ -646,54 +647,68 @@ const AppRoutes: React.FC = () => {
 
         {/* Authenticated Routes */}
         <Route element={<RequireAuth />}>
-          <Route element={<RequireRole allowed={["owner"]} />}>
-            <Route path="/active/:cardId" element={<ActiveCardWrapper templates={createdCards} />} />
-            <Route path="/preview/:templateId" element={<PreviewWrapper />} />
-            <Route path="/editor/:id" element={<EditorWrapper onSave={handleSaveCard} templates={createdCards} />} />
-          </Route>
-
-          <Route element={<DashboardLayout />}>
+          <Route
+            element={
+              <SubscriptionGate>
+                <Outlet />
+              </SubscriptionGate>
+            }
+          >
             <Route element={<RequireRole allowed={["owner"]} />}>
-            <Route path="/dashboard" element={
-                withSuspense(<DashboardPage campaigns={createdCards} customers={customers} />)
-              } />
-              <Route path="/campaigns" element={
-                withSuspense(
-                  <MyCards
-                    cards={createdCards}
-                    onDeleteCard={handleDeleteCard}
-                    onToggleCampaignEnabled={handleToggleCampaignEnabled}
-                  />
-                )
-              } />
-              <Route path="/gallery" element={withSuspense(<TemplatesGallery />)} />
-              <Route path="/analytics" element={withSuspense(<AnalyticsPage customers={customers} campaigns={createdCards} />)} />
-              <Route path="/transactions" element={withSuspense(<TransactionsPage customers={customers} />)} />
-              <Route path="/settings" element={withSuspense(<SettingsPage />)} />
+              <Route path="/active/:cardId" element={<ActiveCardWrapper templates={createdCards} />} />
+              <Route path="/preview/:templateId" element={<PreviewWrapper />} />
+              <Route path="/editor/:id" element={<EditorWrapper onSave={handleSaveCard} templates={createdCards} />} />
             </Route>
 
-            <Route element={<RequireRole allowed={["owner", "staff"]} />}>
-              <Route path="/issued-cards" element={
-                withSuspense(
-                  <IssuedCardsPage
-                    customers={customers}
-                    campaigns={createdCards}
-                    setCustomers={setCustomers}
-                    refreshData={refreshData}
-                    dataReady={dataReady}
-                  />
-                )
-              } />
-              <Route path="/customers" element={
-                withSuspense(
-                  <CustomerDirectory
-                    customers={customers}
-                    setCustomers={setCustomers}
-                    readOnly={isStaff}
-                    refreshData={refreshData}
-                  />
-                )
-              } />
+            <Route element={<DashboardLayout />}>
+              <Route element={<RequireRole allowed={["owner"]} />}>
+                <Route path="/dashboard" element={
+                  withSuspense(<DashboardPage campaigns={createdCards} customers={customers} />)
+                } />
+                <Route path="/campaigns" element={
+                  withSuspense(
+                    <MyCards
+                      cards={createdCards}
+                      onDeleteCard={handleDeleteCard}
+                      onToggleCampaignEnabled={handleToggleCampaignEnabled}
+                    />
+                  )
+                } />
+                <Route path="/gallery" element={withSuspense(<TemplatesGallery />)} />
+                <Route path="/analytics" element={withSuspense(<AnalyticsPage customers={customers} campaigns={createdCards} />)} />
+                <Route path="/transactions" element={withSuspense(<TransactionsPage customers={customers} />)} />
+              </Route>
+
+              <Route element={<RequireRole allowed={["owner", "staff"]} />}>
+                <Route path="/issued-cards" element={
+                  withSuspense(
+                    <IssuedCardsPage
+                      customers={customers}
+                      campaigns={createdCards}
+                      setCustomers={setCustomers}
+                      refreshData={refreshData}
+                      dataReady={dataReady}
+                    />
+                  )
+                } />
+                <Route path="/customers" element={
+                  withSuspense(
+                    <CustomerDirectory
+                      customers={customers}
+                      setCustomers={setCustomers}
+                      readOnly={isStaff}
+                      refreshData={refreshData}
+                    />
+                  )
+                } />
+              </Route>
+            </Route>
+          </Route>
+
+          {/* صفحة الإعدادات تبقى متاحة حتى إذا انتهى الاشتراك */}
+          <Route element={<DashboardLayout />}>
+            <Route element={<RequireRole allowed={["owner"]} />}>
+              <Route path="/settings" element={withSuspense(<SettingsPage />)} />
             </Route>
           </Route>
         </Route>

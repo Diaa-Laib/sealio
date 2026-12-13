@@ -1,5 +1,5 @@
 -- ============================================================
--- Stampee: Demo Admin Seed Script
+-- Sealio: Demo Admin Seed Script
 -- Local/development use only.
 -- ============================================================
 -- Run this in the Supabase SQL Editor AFTER running migration.sql.
@@ -7,7 +7,7 @@
 -- credentials for local or development environments only.
 --
 -- Demo credentials:
---   Email   : admin@stampee.local
+--   Email   : admin@Sealio.local
 --   Password: Admin1234
 --   Slug    : demo
 -- ============================================================
@@ -15,11 +15,11 @@
 do $$
 declare
   v_uid uuid := gen_random_uuid();
-  v_email text := 'admin@stampee.local';
+  v_email text := 'admin@Sealio.local';
   v_password text := 'Admin1234';
   v_business_name text := 'Demo Business';
   v_slug text := 'demo';
-begin
+beginD
   -- Skip if the admin account already exists
   if exists (select 1 from auth.users where email = v_email) then
     raise notice 'Demo admin already exists. Skipping seed.';
